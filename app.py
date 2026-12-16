@@ -106,15 +106,15 @@ def students():
 @app.post("/api/students")
 @protected
 def add_student():
-    d = request.get_json(force=True)
-    roll = (d.get("roll_no") or "").strip()
-    name = (d.get("name") or "").strip()
+    d = request.get_json(silent=True) or request.form.to_dict() or {}
+    roll = (d.get("roll_no") or d.get("roll") or d.get("rollNumber") or "").strip()
+    name = (d.get("name") or d.get("full_name") or d.get("student_name") or "").strip()
     if not roll or not name:
         return jsonify(ok=False, error="Roll number and name are required."), 400
     try:
         with connect() as c:
             c.execute("INSERT INTO students(roll_no,name,department,email,created_at) VALUES(?,?,?,?,?)",
-                (roll, name, d.get("department", "CSE"), d.get("email", ""), datetime.now().isoformat(timespec="seconds")))
+                (roll, name, (d.get("department") or "CSE").strip(), (d.get("email") or "").strip(), datetime.now().isoformat(timespec="seconds")))
         return jsonify(ok=True)
     except sqlite3.IntegrityError:
         return jsonify(ok=False, error="Roll number already exists."), 409
