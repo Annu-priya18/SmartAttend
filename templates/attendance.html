@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% set heading="Attendance reports" %}{% block content %}
+<div class="headingrow"><div><small>RECORDS / EXPORT</small><h2>Attendance history</h2><p class="muted">Session-wise attendance logs.</p></div><div class="actions"><a class="btn" href="/export.csv">↓ CSV</a><a class="btn primary" href="/export.pdf">↓ PDF</a></div></div>
+<div class="panel"><table><thead><tr><th>ROLL NUMBER</th><th>STUDENT</th><th>SESSION</th><th>SUBJECT</th><th>MARKED AT</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{r.roll_no}}</td><td>{{r.name}}</td><td>{{r.title}}</td><td>{{r.subject}}</td><td>{{r.marked_at}}</td></tr>{% else %}<tr><td colspan="5" class="empty">No attendance records yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
