@@ -35,13 +35,17 @@ def init_db():
             department TEXT DEFAULT 'CSE', email TEXT, created_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY, title TEXT NOT NULL, subject TEXT NOT NULL,
             started_at TEXT NOT NULL, ended_at TEXT, active INTEGER DEFAULT 1);
-        CREATE TABLE IF NOT EXISTS attendance(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id),
+                CREATE TABLE IF NOT EXISTS attendance(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id),
             session_id INTEGER NOT NULL REFERENCES sessions(id), marked_at TEXT NOT NULL,
             UNIQUE(student_id, session_id));
         """)
+        admin_pw = os.environ.get("ADMIN_PASSWORD", "admin123")
+        pw_hash = generate_password_hash(admin_pw)
         if not c.execute("SELECT id FROM admins WHERE username='admin'").fetchone():
-            c.execute("INSERT INTO admins(username,password_hash) VALUES(?,?)",
-                ("admin", generate_password_hash(os.environ.get("ADMIN_PASSWORD", "admin123"))))
+            c.execute("INSERT INTO admins(username,password_hash) VALUES(?,?)", ("admin", pw_hash))
+        else:
+            c.execute("UPDATE admins SET password_hash=? WHERE username='admin'", (pw_hash,))
+
 
 init_db()
 
